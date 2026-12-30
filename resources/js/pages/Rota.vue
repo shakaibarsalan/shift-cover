@@ -86,6 +86,7 @@ watch(selectedId, async (id) => {
         :candidates="candidates"
         :mine="selected.person === me.id"
         :manager="me.manager"
+        :rest="team.rest"
         @close="selectedId = null"
     />
     <PlanDialog v-if="planning" :rota="rota" :person="planning.person" :date="planning.date" @close="planning = null" />

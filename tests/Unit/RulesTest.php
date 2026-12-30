@@ -26,7 +26,9 @@ test('eleven hours of rest are enough, and one minute less is not', function () 
         ->and(texts([['2027-01-05', '12:00', '20:01']], ['2027-01-06', '07:00', '15:00']))
         ->toBe(['would have only 11 hours of rest'])
         ->and(texts([['2027-01-05', '14:00', '22:00']], ['2027-01-06', '07:00', '15:00']))
-        ->toBe(['would have only 9 hours of rest']);
+        ->toBe(['would have only 9 hours of rest'])
+        ->and(texts([['2027-01-05', '14:00', '22:00']], ['2027-01-05', '22:00', '06:00']))
+        ->toBe(['would have no rest in between']);
 });
 
 test('the rest after the shift counts as much as the rest before it', function () {

@@ -65,7 +65,7 @@ final class Candidates
         $others = $booked->reject(fn (Shift $other) => $other->is($shift))->map(fn (Shift $other) => $other->span());
         $problems = Rules::of($shift->team)->problems($shift->span(), $others);
         if ($shift->skill && ! $person->loadMissing('skills')->skills->contains($shift->skill)) {
-            array_unshift($problems, new Problem(Reason::Skill, "is not trained for {$shift->skill->name}"));
+            array_unshift($problems, new Problem(Reason::Skill, "is not trained as {$shift->skill->name}"));
         }
 
         return $problems;

@@ -10,6 +10,7 @@ const { shift, person, candidates, mine, manager } = defineProps<{
     candidates: Candidates | null;
     mine: boolean;
     manager: boolean;
+    rest: number;
 }>();
 const emit = defineEmits<{ close: [] }>();
 const reason = ref('');
@@ -38,6 +39,7 @@ const remove = () => router.delete(`/shifts/${shift.id}`, options);
                 <p class="text-soft">
                     {{ mine ? 'Your shift' : person?.name }}<template v-if="shift.skill">, {{ shift.skill }}</template>
                     <template v-if="!shift.over">. {{ others }}.</template>
+                    <span class="max-lg:hidden"> The shaded part is the shift with {{ rest }} hours of rest on both sides.</span>
                 </p>
             </div>
             <form v-if="mine && !shift.over && !shift.needsCover" class="flex grow basis-96 flex-wrap gap-2" @submit.prevent="ask">

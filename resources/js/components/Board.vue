@@ -42,16 +42,16 @@ const describe = (shift: Shift, name: string) =>
             </div>
         </div>
 
-        <ul>
+        <ul aria-label="Everybody's week">
             <li
                 v-for="person in rota.people"
                 :key="person.id"
                 class="grid grid-cols-[13rem_1fr] border-b border-line last:border-0"
                 :class="person.id === me && 'bg-paper/70'"
             >
-                <div class="px-5 py-3 transition-opacity" :class="verdict(person.id)?.length ? 'opacity-60' : ''">
+                <div class="px-5 py-3" :class="verdict(person.id)?.length ? 'text-soft' : ''">
                     <p class="truncate leading-tight font-semibold">{{ person.name }}<span v-if="person.id === me" class="font-normal text-soft"> (you)</span></p>
-                    <p v-if="verdict(person.id)" class="mt-0.5 text-xs leading-snug" :class="verdict(person.id)?.length ? 'text-ink' : 'font-semibold text-yes'">
+                    <p v-if="verdict(person.id)" class="mt-0.5 text-xs leading-snug" :class="verdict(person.id)?.length ? '' : 'font-semibold text-yes'">
                         {{ verdict(person.id)?.join(' and ') || 'can take it' }}
                     </p>
                     <p v-else class="mt-1.5 flex items-center gap-2 text-xs text-soft">

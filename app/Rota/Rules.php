@@ -49,9 +49,11 @@ final readonly class Rules
         }
         $shortest = min(array_map($shift->gapTo(...), $booked));
 
-        return $shortest < $this->minRestHours
-            ? new Problem(Reason::Rest, "would have only {$this->number($shortest)} hours of rest")
-            : null;
+        return match (true) {
+            $shortest >= $this->minRestHours => null,
+            $shortest === 0.0 => new Problem(Reason::Rest, 'would have no rest in between'),
+            default => new Problem(Reason::Rest, "would have only {$this->number($shortest)} hours of rest"),
+        };
     }
 
     /** @param  array<Span>  $booked */
