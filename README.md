@@ -16,7 +16,7 @@ Each row is one person and 168 hours. Night shifts run over midnight, and the ga
 2. Everybody who can take it gets a mail. People who are at work then, would sleep too little, would work too many hours or are not trained for it are not bothered.
 3. The link in the mail opens two big buttons on the phone, without a login. It is signed for that person and that shift, and it stops working when the shift starts.
 4. The first yes gets the shift. The next one reads "Tomasz Bak said yes first. Thank you anyway!". Hana and the manager get a mail.
-5. If everybody says no, or nobody has answered a day before, the managers are told, once.
+5. If everybody has said no, or nobody has said yes a day before, the managers are told, once.
 
 <img src="docs/phone.png" width="300" alt="The page behind the link on a phone: Can you work, Grace Obi? Tue 12 Jan, 14:00 to 22:00. Hana Sato cannot come: moving house. Two buttons, yes and no.">
 
@@ -38,7 +38,7 @@ The mails go into the queue in the same transaction. The queue is a table in the
 | | With the locks | Lock taken out |
 |---|---|---|
 | 12 people say yes to one shift | 1 gets it, 11 are told who was first | all 12 are told that it is theirs |
-| 1 person says yes to 6 shifts too close together | the rest of 11 hours always holds | the test fails |
+| 1 person says yes to 6 shifts too close together | 11 hours of rest between any two that they get | the test fails |
 | The last 4 people say no together | the manager gets one mail | the test fails |
 
 I ran the first column ten times in a row with the same result, and the first row without the lock five times.
@@ -89,7 +89,8 @@ $ curl localhost:8300/api/cover/1/answer -d answer=yes -H "Authorization: Bearer
 
 ```
 docker compose up -d
-npm install && npm run e2e
+npm install && npx playwright install chromium
+npm run e2e
 ```
 
 For the PHP tests you need PHP 8.4 and a MySQL on port 3307 with a database `shift_cover_test`, as in [`checks.yml`](.github/workflows/checks.yml):
