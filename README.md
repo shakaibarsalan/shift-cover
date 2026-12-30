@@ -16,7 +16,7 @@ Each row is one person and 168 hours. Night shifts run over midnight, and the ga
 2. Everybody who can take it gets a mail. People who are at work then, would sleep too little, would work too many hours or are not trained for it are not bothered.
 3. The link in the mail opens two big buttons on the phone, without a login. It is signed for that person and that shift, and it stops working when the shift starts.
 4. The first yes gets the shift. The next one reads "Tomasz Bak said yes first. Thank you anyway!". Hana and the manager get a mail.
-5. If everybody has said no, or nobody has said yes a day before, the managers are told, once.
+5. The managers get one mail if everybody has said no, or if the shift starts in less than a day and is still open.
 
 <img src="docs/phone.png" width="300" alt="The page behind the link on a phone: Can you work, Grace Obi? Tue 12 Jan, 14:00 to 22:00. Hana Sato cannot come: moving house. Two buttons, yes and no.">
 
@@ -27,9 +27,9 @@ Opening the link changes nothing. Mail programs open links by themselves to chec
 This is the part I built the project for. [`SayYes`](app/Actions/SayYes.php) locks two rows, always in the same order:
 
 - The request. Whoever comes second waits, and then sees that the shift is gone.
-- The person. Somebody can say yes to two shifts at once, where each one is fine and both together leave no time to sleep.
+- The person. Somebody can say yes to two shifts at the same moment. Each one alone may be fine, and both together leave no time to sleep.
 
-Then it checks the rules again, because an hour may have passed since the mail. Nothing is read before the locks. MySQL fixes what a transaction can see at its first ordinary read, so an earlier check would work with old data.
+Then it checks the rules again, because an hour may have passed since the mail. This check has to come after the locks: MySQL fixes what a transaction can see at its first ordinary read, so a check before them would work with old data.
 
 The mails go into the queue in the same transaction. The queue is a table in the same database, so a shift never changes hands without the mails about it, or the other way round.
 
