@@ -1,9 +1,100 @@
 @import 'tailwindcss';
-
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@import '@fontsource-variable/bricolage-grotesque';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+    --color-*: initial;
+    --color-white: #fff;
+    --color-ink: #1a1d3a;
+    --color-soft: #5b6080;
+    --color-line: #dde1ec;
+    --color-paper: #f3f5fa;
+    /* The colour of a shift is the light outside while it lasts. */
+    --color-early: #ffd66b;
+    --color-late: #ff9e87;
+    --color-night: #3a3f94;
+    --color-yes: #0c7a5b;
+    --color-yes-soft: #d9f2e8;
+    --color-no: #b3261e;
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+        background: var(--color-paper);
+        color: var(--color-ink);
+    }
+
+    button,
+    summary,
+    [role='button'] {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-night);
+        outline-offset: 2px;
+        border-radius: 6px;
+    }
+}
+
+@utility button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: background-color 0.15s, transform 0.1s;
+
+    &:active {
+        transform: scale(0.98);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+}
+
+@utility field {
+    min-height: 2.75rem;
+    width: 100%;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-white);
+}
+
+@utility tone-early {
+    --tone: var(--color-early);
+    --on: var(--color-ink);
+}
+
+@utility tone-late {
+    --tone: var(--color-late);
+    --on: var(--color-ink);
+}
+
+@utility tone-night {
+    --tone: var(--color-night);
+    --on: var(--color-white);
+}
+
+@utility strip {
+    background: var(--tone);
+    color: var(--on);
+    border-radius: 0.5rem;
+
+    &[data-open='true'] {
+        color: var(--color-ink);
+        background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--tone) 28%, white) 0 5px, white 5px 10px);
+        outline: 2px dashed var(--color-ink);
+        outline-offset: -2px;
+    }
+
+    &[data-over='true'] {
+        opacity: 0.45;
+    }
 }

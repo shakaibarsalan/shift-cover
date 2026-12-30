@@ -21,7 +21,8 @@ final readonly class Week
         $team = $viewer->team;
         $rules = Rules::of($team);
         $week = Span::week($moment, $team->timezone);
-        $people = $team->people()->with('skills')->orderBy('name')->get();
+        $people = $team->people()->with('skills')->orderBy('name')->get()
+            ->sortByDesc(fn (User $person) => $person->is($viewer))->values();
         $shifts = $team->shifts()->during($week)->with(['skill', 'openRequest'])->orderBy('starts_at')->get()
             ->each(fn (Shift $shift) => $shift->setRelation('team', $team));
 
@@ -50,9 +51,8 @@ final readonly class Week
                 'skills' => $person->skills->pluck('name'),
                 'hours' => round($rules->hoursIn($week, $shifts->where('user_id', $person->id)->map(fn (Shift $s) => $s->span())), 1),
             ]),
-            // A night shift from Sunday is part of Monday's hours, but it is drawn on the day it starts.
-            'shifts' => $shifts->filter(fn (Shift $shift) => $shift->starts_at >= $week->start)
-                ->map(fn (Shift $shift) => $this->shift($shift))->values(),
+            // With the night shift that began on the Sunday before: its end is part of this week.
+            'shifts' => $shifts->map(fn (Shift $shift) => $this->shift($shift)),
             'requests' => $this->requests($viewer, $team),
         ];
     }

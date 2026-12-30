@@ -39,8 +39,10 @@ test('the page shows this week, the hours and what needs cover', function () {
         ->where('week.start', '2027-01-04')
         ->where('week.label', '4 January to 10 January 2027')
         ->has('people', 3)
-        ->where('people.1.hours', 2) // two of the eight hours are before midnight on Sunday
-        ->where('people.0.hours', 8)
+        ->where('people.0.name', 'Omar') // I am at the top
+        ->where('people.0.hours', 2) // two of the eight hours are before midnight on Sunday
+        ->where('people.1.name', 'Maya')
+        ->where('people.1.hours', 8)
         ->has('shifts', 2)
         ->where('shifts.0', ['id' => $this->shift->id, 'person' => $this->maya->id, 'date' => '2027-01-07', 'from' => '07:00',
             'to' => '15:00', 'skill' => null, 'over' => false, 'needsCover' => true])
@@ -108,8 +110,8 @@ test('colleagues hear how many can come, and only a manager reads why somebody c
     $this->actingAs($this->maya)->getJson("/shifts/{$this->shift->id}/candidates")
         ->assertExactJson(['can' => 1, 'of' => 2, 'people' => null]);
     $this->actingAs($this->boss)->getJson("/shifts/{$this->shift->id}/candidates")->assertJsonPath('people', [
-        ['name' => 'Omar', 'problems' => ['would have only 9 hours of rest']],
-        ['name' => 'Ruth', 'problems' => []],
+        ['id' => $this->omar->id, 'problems' => ['would have only 9 hours of rest']],
+        ['id' => $this->boss->id, 'problems' => []],
     ]);
 });
 

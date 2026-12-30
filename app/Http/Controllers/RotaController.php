@@ -38,7 +38,7 @@ class RotaController extends Controller
             'can' => $all->filter(fn (Candidate $c) => $c->canTakeIt())->count(),
             'of' => $all->count(),
             'people' => $user->isManager() ? $all->map(fn (Candidate $c) => [
-                'name' => $c->person->name,
+                'id' => $c->person->id,
                 'problems' => array_map(fn (Problem $p) => $p->text, $c->problems),
             ]) : null,
         ]);
