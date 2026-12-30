@@ -1,0 +1,66 @@
+# docker compose up, then http://localhost:8300 for the rota and http://localhost:8301 for the mails.
+x-app: &app
+    build: .
+    image: shift-cover
+    environment:
+        APP_NAME: Shift Cover
+        APP_ENV: local
+        APP_URL: http://localhost:8300
+        # Reads "only-for-this-machine-not-a-key!" and signs the links in the mails. Never use it anywhere else.
+        APP_KEY: base64:b25seS1mb3ItdGhpcy1tYWNoaW5lLW5vdC1hLWtleSE=
+        DB_CONNECTION: mysql
+        DB_HOST: db
+        DB_DATABASE: shift_cover
+        DB_USERNAME: root
+        DB_PASSWORD: only-for-this-machine
+        MAIL_MAILER: smtp
+        MAIL_HOST: mail
+        MAIL_PORT: 1025
+        MAIL_FROM_ADDRESS: rota@example.com
+        LOG_CHANNEL: stderr
+        PHP_CLI_SERVER_WORKERS: 4
+
+services:
+    db:
+        image: mysql:${MYSQL_VERSION:-8.4}
+        environment:
+            MYSQL_ROOT_PASSWORD: only-for-this-machine
+            MYSQL_DATABASE: shift_cover
+        volumes: [data:/var/lib/mysql]
+        healthcheck:
+            # Over TCP: while MySQL sets itself up it already answers on the socket.
+            test: mysqladmin ping -h 127.0.0.1 -ponly-for-this-machine --silent
+            interval: 2s
+            timeout: 5s
+            retries: 60
+
+    mail:
+        image: axllent/mailpit
+        ports: ['127.0.0.1:8301:8025']
+
+    setup:
+        <<: *app
+        command: php artisan migrate --seed --force
+        depends_on:
+            db: { condition: service_healthy }
+
+    web:
+        <<: *app
+        ports: ['127.0.0.1:8300:8000']
+        depends_on: &ready
+            setup: { condition: service_completed_successfully }
+
+    queue:
+        <<: *app
+        command: php artisan queue:work --tries=3 --backoff=10
+        depends_on: *ready
+        restart: unless-stopped
+
+    scheduler:
+        <<: *app
+        command: php artisan schedule:work
+        depends_on: *ready
+        restart: unless-stopped
+
+volumes:
+    data:

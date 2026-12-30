@@ -1,0 +1,12 @@
+.env
+.git
+.github
+docs
+e2e
+node_modules
+public/build
+public/hot
+storage/framework/cache/composer
+storage/logs/*.log
+tests
+vendor
