@@ -85,7 +85,7 @@ $ curl localhost:8300/api/cover/1/answer -d answer=yes -H "Authorization: Bearer
 
 ## Tests
 
-58 tests in PHP (Pest) with MySQL, and 3 in a browser (Playwright) that run against the containers above: ask on the rota, wait for the mail, open the link on a phone, say yes, look at the rota again. PHPStan runs on level 8 with Larastan. GitHub runs all of it on every push.
+64 tests in PHP (Pest) with MySQL, and 3 in a browser (Playwright) that run against the containers above: ask on the rota, wait for the mail, open the link on a phone, say yes, look at the rota again. PHPStan runs on level 8 with Larastan. GitHub runs all of it on every push.
 
 ```
 docker compose up -d

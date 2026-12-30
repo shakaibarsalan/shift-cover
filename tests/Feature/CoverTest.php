@@ -85,6 +85,22 @@ test('somebody who was not asked can still say yes when it fits by now', functio
     expect($this->shift->fresh()->user_id)->toBe($sara->id);
 });
 
+test('a night from Sunday to Monday counts for the rest before a Monday shift', function () {
+    shift($this->omar, '2027-01-10', '15:00', '23:00');
+    $monday = shift($this->maya, '2027-01-11', skill: $this->nurse);
+    $request = app(AskForCover::class)($this->maya, $monday);
+    expect($request->asks()->count())->toBe(0);
+    expect(fn () => app(SayYes::class)($this->omar, $request))->toThrow(Refused::class, 'would have only 8 hours of rest');
+});
+
+test('nobody can say yes to their own shift or to one that has started', function () {
+    $request = ($this->ask)();
+    expect(fn () => app(SayYes::class)($this->maya, $request))->toThrow(Refused::class, 'your own shift');
+    $this->travelTo('2027-01-07 07:00:01');
+    expect(fn () => app(SayYes::class)($this->omar, $request))->toThrow(Refused::class, 'already started');
+    expect($this->shift->fresh()->user_id)->toBe($this->maya->id);
+});
+
 test('a no can become a yes', function () {
     $request = ($this->ask)();
     app(SayNo::class)($this->omar, $request);
@@ -99,6 +115,7 @@ test('the managers hear of it once when the last person has said no', function (
     app(SayNo::class)($this->omar, $request);
     Notification::assertNotSentTo($this->boss, NobodyYet::class);
     app(SayNo::class)($sara, $request);
+    $this->travel(1)->minutes();
     app(SayNo::class)($sara, $request);
     Notification::assertSentToTimes($this->boss, NobodyYet::class, 1);
 });

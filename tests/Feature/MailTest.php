@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\AskForCover;
+use App\Actions\SayNo;
 use App\Actions\SayYes;
 use App\Models\Ask;
 use App\Models\Team;
@@ -45,6 +46,20 @@ test('a slow queue does not ask for a shift that is covered by now', function ()
         "{$this->boss->email}: Covered: Thu 7 Jan, 07:00 to 15:00",
         "{$this->maya->email}: Covered: Thu 7 Jan, 07:00 to 15:00",
     ]);
+});
+
+test('a slow queue does not ask somebody who has already said no', function () {
+    app(SayNo::class)($this->omar, $this->request);
+    ($this->work)();
+    expect(($this->subjects)())->toBe(["{$this->sara->email}: Can you take Thu 7 Jan, 07:00 to 15:00?"]);
+});
+
+test('a slow queue does not worry the managers about a shift that is covered by now', function () {
+    app(SayNo::class)($this->omar, $this->request);
+    app(SayNo::class)($this->sara, $this->request);
+    app(SayYes::class)($this->sara, $this->request);
+    ($this->work)();
+    expect(($this->subjects)())->toHaveCount(2)->each->toContain('Covered:');
 });
 
 test('the link works without a login, and opening it decides nothing', function () {

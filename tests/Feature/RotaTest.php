@@ -24,6 +24,13 @@ test('without a login there is only the login page', function () {
     $this->assertAuthenticatedAs($this->maya);
 });
 
+test('a login gets a new session, so nobody can plant one before', function () {
+    $this->get('/login');
+    $before = session()->getId();
+    $this->post('/login', ['email' => $this->maya->email, 'password' => 'password']);
+    expect(session()->getId())->not->toBe($before);
+});
+
 test('passwords cannot be tried out forever', function () {
     foreach (range(1, 5) as $_) {
         $this->post('/login', ['email' => $this->maya->email, 'password' => 'wrong'])->assertRedirect();
@@ -33,6 +40,7 @@ test('passwords cannot be tried out forever', function () {
 
 test('the page shows this week, the hours and what needs cover', function () {
     shift($this->omar, '2027-01-10', '22:00', '06:00');
+    shift($this->omar, '2027-01-02'); // the week before
     app(AskForCover::class)($this->maya, $this->shift, 'dentist');
 
     $this->actingAs($this->omar)->get('/')->assertInertia(fn (Page $page) => $page->component('Rota', false)
@@ -135,6 +143,8 @@ describe('a manager plans a shift', function () {
     test('nobody from another team can be put on it, and nobody else may plan', function () {
         $shift = ['person' => person(Team::factory()->create())->id, 'date' => '2027-01-08', 'from' => '14:00', 'to' => '20:00'];
         $this->actingAs($this->boss)->post('/shifts', $shift)->assertSessionHasErrors('person');
+        $theirs = Skill::create(['team_id' => Team::factory()->create()->id, 'name' => 'Nurse']);
+        $this->post('/shifts', ['person' => $this->omar->id, 'skill' => $theirs->id] + $shift)->assertSessionHasErrors('skill');
         $this->actingAs($this->omar)->post('/shifts', ['person' => $this->omar->id] + $shift)->assertForbidden();
         $this->actingAs($this->omar)->delete("/shifts/{$this->shift->id}")->assertForbidden();
         $this->actingAs($this->boss)->delete("/shifts/{$this->shift->id}")->assertRedirect();
