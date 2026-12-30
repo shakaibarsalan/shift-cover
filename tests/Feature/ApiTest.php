@@ -43,6 +43,11 @@ test('asking, finding and taking a shift', function () {
     $this->getJson('/api/shifts')->assertJsonPath('0.id', $this->shift->id);
 });
 
+test('the API answers in JSON even when nobody asks for it', function () {
+    Sanctum::actingAs($this->omar);
+    $this->post("/api/shifts/{$this->shift->id}/cover")->assertConflict()->assertJson(['message' => 'This is not your shift any more.']);
+});
+
 test('a shift that does not fit is not offered, and too late is a 409 with the reason', function () {
     $request = app(AskForCover::class)($this->maya, $this->shift);
     $sara = person($this->team, 'Sara');
